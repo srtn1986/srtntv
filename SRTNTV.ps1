@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 #  SRTN TV - Windows Xtream Codes Oynatici
 #  PowerShell + WinForms + VLC  (modern koyu tema, kanal logolari)
 # ============================================================
@@ -191,6 +191,7 @@ $form.MinimumSize = New-Object System.Drawing.Size(880,560)
 $form.BackColor = $T.Bg0
 $form.ForeColor = $T.Text
 $form.Font = New-Object System.Drawing.Font('Segoe UI',9.5)
+try { $icoPath = Join-Path $ScriptDir 'app.ico'; if (Test-Path $icoPath) { $form.Icon = New-Object System.Drawing.Icon $icoPath } } catch {}
 
 # yardimci: flat buton
 function New-FlatButton($text,$w,$h){
@@ -543,3 +544,4 @@ $form.Add_Shown({
 })
 
 [void]$form.ShowDialog()
+
