@@ -350,8 +350,10 @@ class App:
             tk.Label(head, image=ico, bg=BG1).place(x=14, y=20)
         except Exception:
             pass
-        tk.Label(head, text="SRTN TV", bg=BG1, fg=TXT, font=(FONT, 21, "bold")).place(x=70, y=22)
-        tk.Label(head, text="IPTV Oynatıcı", bg=BG1, fg=SUB, font=(FONT, 11)).place(x=72, y=52)
+        brand = tk.Frame(head, bg=BG1)
+        brand.place(x=70, rely=0.5, anchor="w")
+        tk.Label(brand, text="SRTN TV", bg=BG1, fg=TXT, font=(FONT, 21, "bold"), bd=0, pady=0).pack(anchor="w")
+        tk.Label(brand, text="IPTV Oynatıcı", bg=BG1, fg=SUB, font=(FONT, 11), bd=0, pady=0).pack(anchor="w", padx=2, pady=(2, 0))
 
         def lbl(t, x):
             tk.Label(head, text=t, bg=BG1, fg=SUB, font=(FONT, 10, "bold")).place(x=x, y=12)
@@ -370,7 +372,7 @@ class App:
 
         self.b_connect = FlatButton(head, "BAĞLAN", self.connect, ACCENT, "white", "#4f96ff",
                                     font=(FONT, 13, "bold"))
-        self.b_connect.place(x=X + 592, y=29, width=124, height=36)
+        self.b_connect.place(x=X + 592, y=29, width=156, height=36)
 
         self.acct = tk.Frame(head, bg=BG1)
         self.acct.place(relx=1.0, x=-16, y=18, anchor="ne")
@@ -426,6 +428,7 @@ class App:
         self.cat_tree.configure(yscrollcommand=csb.set)
         csb.pack(side="right", fill="y"); self.cat_tree.pack(side="left", fill="both", expand=True)
         self.cat_tree.bind("<<TreeviewSelect>>", self._on_cat_select)
+        self.cat_tree.bind("<Configure>", lambda e: self._fit_cols(self.cat_tree, "n", 64, e.width))
 
         self.detail = tk.Frame(body, bg=BG1, width=330); self.detail.pack(side="right", fill="y")
         self.detail.pack_propagate(False)
@@ -442,6 +445,7 @@ class App:
         sb = ttk.Scrollbar(twrap, orient="vertical", command=self.tree.yview, style="Dark.Vertical.TScrollbar")
         sb.pack(side="right", fill="y"); self.tree.pack(side="left", fill="both", expand=True)
         self._lazy(self.tree, sb, self._item_logo_url)
+        self.tree.bind("<Configure>", lambda e: self._fit_cols(self.tree, "info", 90, e.width), add="+")
         self.tree.bind("<Double-1>", lambda e: self.tree.identify_row(e.y) and self.play_selected())
         self.tree.bind("<Return>", lambda e: self.play_selected())
         self.tree.bind("<<TreeviewSelect>>", lambda e: self._schedule_detail())
@@ -460,6 +464,12 @@ class App:
         self.e_pass.bind("<Return>", lambda e: self.connect())
         self.set_mode("live")
         self._detail_empty("Hoş geldiniz", "Giriş bilgilerinizi girip BAĞLAN'a basın.")
+
+    def _fit_cols(self, tree, col, colw, total):
+        """Sag sutun her zaman gorunsun: ilk sutunu kalan genislige ayarla."""
+        if total > colw + 40:
+            tree.column(col, width=colw)
+            tree.column("#0", width=total - colw - 2)
 
     def _entry(self, parent, show=None):
         return tk.Entry(parent, bg=INPUT, fg=TXT, insertbackground=TXT, bd=0, font=(FONT, 13), show=show,

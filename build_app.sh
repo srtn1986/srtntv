@@ -34,7 +34,9 @@ DATA="$HOME/Library/Application Support/SRTN TV"
 mkdir -p "$DATA"
 ver() { grep -m1 '^SCRIPT_VERSION' "$1" 2>/dev/null | sed 's/[^0-9]*\([0-9]*\).*/\1/'; }
 B=$(ver "$RES/srtntv_mac.py"); L=$(ver "$DATA/srtntv_mac.py")
-if [ ! -f "$DATA/srtntv_mac.py" ] || [ "${B:-0}" -gt "${L:-0}" ]; then
+# kurulu kopya yoksa, paket daha yeniyse ya da ayni surumun farkli bir derlemesiyse guncelle
+if [ ! -f "$DATA/srtntv_mac.py" ] || [ "${B:-0}" -gt "${L:-0}" ] || \
+   { [ "${B:-0}" -eq "${L:-0}" ] && ! cmp -s "$RES/srtntv_mac.py" "$DATA/srtntv_mac.py"; }; then
   cp "$RES/srtntv_mac.py" "$DATA/srtntv_mac.py"
 fi
 cp "$RES/icon.png" "$DATA/icon.png" 2>/dev/null
