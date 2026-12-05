@@ -10,7 +10,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 
 APP_NAME = "SRTN TV"
-SCRIPT_VERSION = 2   # update_mac.json "version" ile ayni tutun
+SCRIPT_VERSION = 3   # update_mac.json "version" ile ayni tutun
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(SCRIPT_DIR, "config.json")
 UPDATE_URL_FILE = os.path.join(SCRIPT_DIR, "update_url.txt")
@@ -167,6 +167,7 @@ class App:
         self.live_all = []; self.vod_all = []; self.ser_all = []
         self.mode = "live"
         self.filtered = []
+        self.cur_cat = "[ TUMU ]"
         self._uiq = queue.Queue()   # is parcaciklarindan arayuze guvenli gecis
         self.build_ui()
         self._poll_ui()
@@ -237,7 +238,7 @@ class App:
         tk.Label(left, text="  KATEGORILER", bg=BG1, fg=SUB, anchor="w",
                  font=("Helvetica", 9, "bold")).pack(fill="x", ipady=5)
         self.lst_cat = self._listbox(left); self.lst_cat.pack(fill="both", expand=True)
-        self.lst_cat.bind("<<ListboxSelect>>", lambda e: self.fill_channels())
+        self.lst_cat.bind("<<ListboxSelect>>", self._on_cat_select)
 
         right = tk.Frame(body, bg=BG2); right.pack(side="left", fill="both", expand=True)
         searchbar = tk.Frame(right, bg=BG1, height=42); searchbar.pack(fill="x"); searchbar.pack_propagate(False)
@@ -275,7 +276,7 @@ class App:
     def _listbox(self, parent):
         return tk.Listbox(parent, bg=BG2, fg=TXT, bd=0, highlightthickness=0,
                           selectbackground=ACCENTDIM, selectforeground="white",
-                          activestyle="none", font=("Helvetica", 11))
+                          activestyle="none", font=("Helvetica", 11), exportselection=False)
 
     def _toggle_pw(self):
         self.e_pass.config(show="" if self.show_var.get() else "*")
@@ -300,6 +301,15 @@ class App:
                 "vod": (self.vod_all, self.vod_cats),
                 "series": (self.ser_all, self.ser_cats)}[self.mode]
 
+    def _on_cat_select(self, e=None):
+        sel = self.lst_cat.curselection()
+        if not sel:
+            return   # secim baska yere gecti; listeyi bozma
+        name = self.lst_cat.get(sel[0])
+        if name != self.cur_cat:
+            self.cur_cat = name
+            self.fill_channels()
+
     def fill_categories(self):
         _, cats = self.mode_data()
         self.lst_cat.delete(0, "end")
@@ -309,11 +319,11 @@ class App:
             self.lst_cat.insert("end", cats[cid])
             self._cat_names.append(cats[cid])
         self.lst_cat.selection_clear(0, "end"); self.lst_cat.selection_set(0)
+        self.cur_cat = "[ TUMU ]"
 
     def fill_channels(self):
         allitems, cats = self.mode_data()
-        sel = self.lst_cat.curselection()
-        selname = self.lst_cat.get(sel[0]) if sel else "[ TUMU ]"
+        selname = self.cur_cat
         search = self.search_var.get().strip().lower()
         selcid = None
         if selname and "TUMU" not in selname:
