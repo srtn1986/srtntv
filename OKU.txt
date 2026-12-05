@@ -1,0 +1,63 @@
+=====================================================
+  SRTN TV - Windows Xtream Codes Oynatici
+=====================================================
+
+CALISTIRMA
+----------
+- "SRTN TV.vbs" dosyasina cift tiklayin (siyah pencere cikmaz).
+- Giris bilgileri doluysa sadece "BAGLAN" deyin.
+- Kanala/filme CIFT TIKLAYIN -> VLC ile oynar. Dizide bolum penceresi acilir.
+- Ustteki "Ara" kutusuyla liste icinde arayabilirsiniz.
+
+GEREKENLER
+----------
+- VLC Media Player kurulu olmali:  https://www.videolan.org/
+- Gecerli IPTV aboneligi (sunucu + kullanici + sifre).
+
+DOSYALAR
+--------
+- SRTN TV.vbs      : sessiz baslatici (bunu kullanin)
+- SRTN TV.bat      : alternatif baslatici (sorun giderme icin)
+- SRTNTV.ps1       : programin kendisi
+- config.json      : giris bilgileri + yuklu surum (bu bilgisayarda kalir)
+- update_url.txt   : guncelleme adresi (asagiya bakin)
+- update.json      : SUNUCUYA/GitHub'a yuklenecek guncelleme bilgisi
+
+=====================================================
+  UZAKTAN OTOMATIK GUNCELLEME (GitHub)
+=====================================================
+Amac: Tek yerden duzenleyip tum bilgisayarlari guncellemek
+(sunucu adresi degisirse veya arayuz guncellenirse).
+
+KURULUM (bir defa):
+1) github.com hesabi acin (ucretsiz).
+2) Yeni bir PUBLIC repo olusturun (orn. ad: "srtntv").
+3) Repoya su 2 dosyayi yukleyin (Add file -> Upload files):
+      - SRTNTV.ps1
+      - update.json
+4) update.json icindeki adresleri kendi kullanici adiniz/repo adinizla
+   duzeltin:
+      "script_url": "https://raw.githubusercontent.com/KULLANICI/REPO/main/SRTNTV.ps1"
+5) Programin bulundugu klasordeki update_url.txt dosyasina su adresi yazin:
+      https://raw.githubusercontent.com/KULLANICI/REPO/main/update.json
+   (Bu update_url.txt'yi kurdugunuz HER bilgisayardaki klasore koyun.)
+
+NASIL CALISIR:
+- Program her acildiginda update.json'daki "version" sayisina bakar.
+- Bu sayi, bilgisayardaki surumden buyukse yeni SRTNTV.ps1'i indirir,
+  kendini gunceller ve yeniden baslar.
+- update.json'daki "server" alani, uygulamanin sunucu adresini merkezi
+  olarak degistirir (tum bilgisayarlarda otomatik guncellenir).
+
+GUNCELLEME YAYINLAMA (her degisiklikte):
+1) SRTNTV.ps1'de degisikligi yapin.
+2) GitHub'da SRTNTV.ps1 dosyasini yeni haliyle degistirin (upload/replace).
+3) GitHub'da update.json'daki "version" sayisini 1 ARTIRIN (orn. 2 -> 3).
+   (Sunucu degistiyse "server" alanini da guncelleyin.)
+-> Tum bilgisayarlar bir sonraki acilista otomatik guncellenir.
+
+NOTLAR
+------
+- Hesapta tek es zamanli baglanti varsa, ayni anda iki cihazda yayin acmayin.
+- Takilma olursa ust kisimdaki format "ts" <-> "m3u8" degistirin.
+- Giris bilgileri config.json icinde duz metindir; kimseyle paylasmayin.

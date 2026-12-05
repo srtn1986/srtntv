@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "script_url": "https://raw.githubusercontent.com/srtn1986/srtntv/main/SRTNTV.ps1",
+  "server": "http://nexa4k.space:8080",
+  "message": ""
+}
