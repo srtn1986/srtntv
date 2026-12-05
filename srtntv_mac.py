@@ -4,11 +4,13 @@
 #  SRTN TV - macOS Xtream Codes Oynatici
 #  Python 3 + Tkinter + VLC
 # ============================================================
-import os, sys, json, threading, subprocess, urllib.request, urllib.parse
+import os, sys, json, threading, subprocess, datetime, queue
+import urllib.request, urllib.parse, urllib.error
 import tkinter as tk
 from tkinter import ttk, messagebox
 
 APP_NAME = "SRTN TV"
+SCRIPT_VERSION = 2   # update_mac.json "version" ile ayni tutun
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(SCRIPT_DIR, "config.json")
 UPDATE_URL_FILE = os.path.join(SCRIPT_DIR, "update_url.txt")
@@ -40,10 +42,21 @@ def save_config(cfg):
 cfg = load_config()
 
 # ---------------- HTTP ----------------
+class LoginError(Exception):
+    pass
+
 def http_get(url, timeout=25):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", "replace")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        # Xtream panelleri hatali giriste 401/403/512 doner
+        if e.code in (401, 403, 512):
+            raise LoginError("Giris basarisiz (kullanici adi/sifre hatali veya hesap pasif).")
+        raise Exception("Sunucu hatasi: HTTP %s" % e.code)
+    except urllib.error.URLError as e:
+        raise Exception("Sunucuya ulasilamadi: %s" % getattr(e, "reason", e))
 
 def api_get(base, user, pw, action=None, extra=""):
     url = base + "/player_api.php?username=" + urllib.parse.quote(user) + "&password=" + urllib.parse.quote(pw)
@@ -79,13 +92,19 @@ def check_update():
         meta = json.loads(http_get(up, timeout=6))
         if meta.get("server"):
             REMOTE_SERVER = str(meta["server"])
+            if cfg.get("server") != REMOTE_SERVER:
+                cfg["server"] = REMOTE_SERVER
+                save_config(cfg)
         remote_v = int(meta.get("version", 0))
-        local_v = int(cfg.get("installed_version", 0))
+        local_v = max(int(cfg.get("installed_version", 0) or 0), SCRIPT_VERSION)
         if remote_v > local_v and meta.get("script_url"):
             new = http_get(str(meta["script_url"]), timeout=25)
             if new and len(new) > 2000 and "SRTN TV" in new:
-                with open(os.path.abspath(__file__), "w", encoding="utf-8") as f:
+                compile(new, "srtntv_mac.py", "exec")   # bozuk dosyayi yazma
+                tmp = os.path.abspath(__file__) + ".new"
+                with open(tmp, "w", encoding="utf-8") as f:
                     f.write(new)
+                os.replace(tmp, os.path.abspath(__file__))
                 cfg["installed_version"] = remote_v
                 if REMOTE_SERVER:
                     cfg["server"] = REMOTE_SERVER
@@ -112,6 +131,31 @@ def play_url(url):
     except Exception as e:
         messagebox.showerror("Hata", str(e))
 
+# ---------------- macOS uyumlu duz dugme ----------------
+class FlatButton(tk.Label):
+    """macOS'ta tk.Button arka plan rengini yok sayar; Label ile taklit."""
+    def __init__(self, parent, text, command, bg, fg, hover, font=("Helvetica", 11)):
+        super().__init__(parent, text=text, bg=bg, fg=fg, font=font, cursor="pointinghand")
+        self._cmd = command; self._bg = bg; self._hover = hover; self._enabled = True
+        self.bind("<Button-1>", self._click)
+        self.bind("<Enter>", lambda e: self._enabled and tk.Label.config(self, bg=self._hover))
+        self.bind("<Leave>", lambda e: tk.Label.config(self, bg=self._bg))
+
+    def _click(self, e):
+        if self._enabled and self._cmd:
+            self._cmd()
+
+    def config(self, **kw):
+        if "state" in kw:
+            self._enabled = kw.pop("state") != "disabled"
+            kw.setdefault("fg", "white" if self._enabled else "#9aa6c0")
+        if "bg" in kw:
+            self._bg = kw["bg"]
+        if "hover" in kw:
+            self._hover = kw.pop("hover")
+        return tk.Label.config(self, **kw)
+    configure = config
+
 # ============================================================
 #  UYGULAMA
 # ============================================================
@@ -123,7 +167,21 @@ class App:
         self.live_all = []; self.vod_all = []; self.ser_all = []
         self.mode = "live"
         self.filtered = []
+        self._uiq = queue.Queue()   # is parcaciklarindan arayuze guvenli gecis
         self.build_ui()
+        self._poll_ui()
+
+    def ui(self, fn):
+        """Arka plan is parcacigindan arayuz islemi istemek icin."""
+        self._uiq.put(fn)
+
+    def _poll_ui(self):
+        try:
+            while True:
+                self._uiq.get_nowait()()
+        except queue.Empty:
+            pass
+        self.root.after(50, self._poll_ui)
 
     # ---- arayuz ----
     def build_ui(self):
@@ -156,10 +214,8 @@ class App:
         tk.Checkbutton(head, text="Hatirla", bg=BG1, fg=SUB, selectcolor=BG2, activebackground=BG1,
                        activeforeground=SUB, variable=self.remember_var, bd=0, highlightthickness=0).place(x=600, y=92)
 
-        self.b_connect = tk.Button(head, text="BAGLAN", bg=ACCENT, fg="white", bd=0,
-                                   activebackground="#4f96ff", activeforeground="white",
-                                   font=("Helvetica", 11, "bold"), cursor="pointinghand",
-                                   command=self.connect)
+        self.b_connect = FlatButton(head, "BAGLAN", self.connect, ACCENT, "white", "#4f96ff",
+                                    font=("Helvetica", 12, "bold"))
         self.b_connect.place(x=700, y=62, width=120, height=36)
         self.lbl_acct = tk.Label(head, text="", bg=BG1, fg=OKC, font=("Helvetica", 9), justify="left")
         self.lbl_acct.place(x=840, y=46)
@@ -173,6 +229,7 @@ class App:
         self.fmt_var = tk.StringVar(value=cfg.get("format", "ts"))
         self.cmb_fmt = ttk.Combobox(modebar, textvariable=self.fmt_var, values=["ts", "m3u8"],
                                     state="readonly", width=7); self.cmb_fmt.place(x=760, y=16)
+        self.cmb_fmt.bind("<<ComboboxSelected>>", lambda e: (cfg.__setitem__("format", self.fmt_var.get()), save_config(cfg)))
 
         # Govde
         body = tk.Frame(r, bg=BG0); body.pack(fill="both", expand=True)
@@ -213,8 +270,7 @@ class App:
                         highlightthickness=1, highlightbackground="#2c3040")
 
     def _modebtn(self, parent, text, cmd):
-        return tk.Button(parent, text=text, bg=INPUT, fg=SUB, bd=0, activebackground=ACCENT,
-                         activeforeground="white", font=("Helvetica", 10), cursor="pointinghand", command=cmd)
+        return FlatButton(parent, text, cmd, INPUT, SUB, "#2c3242", font=("Helvetica", 11))
 
     def _listbox(self, parent):
         return tk.Listbox(parent, bg=BG2, fg=TXT, bd=0, highlightthickness=0,
@@ -234,8 +290,8 @@ class App:
     def set_mode(self, m):
         self.mode = m
         for b in (self.b_live, self.b_vod, self.b_ser):
-            b.config(bg=INPUT, fg=SUB)
-        {"live": self.b_live, "vod": self.b_vod, "series": self.b_ser}[m].config(bg=ACCENT, fg="white")
+            b.config(bg=INPUT, fg=SUB, hover="#2c3242")
+        {"live": self.b_live, "vod": self.b_vod, "series": self.b_ser}[m].config(bg=ACCENT, fg="white", hover="#4f96ff")
         if self.live_all or self.vod_all or self.ser_all:
             self.fill_categories(); self.fill_channels()
 
@@ -283,7 +339,7 @@ class App:
         self.base = self.normalize_server(self.e_server.get())
         self.user = self.e_user.get().strip()
         self.pw = self.e_pass.get()
-        if not self.base or not self.user:
+        if self.base in ("http://", "https://") or not self.user:
             messagebox.showinfo(APP_NAME, "Sunucu ve kullanici adi gerekli."); return
         set_status("Baglaniliyor...")
         self.b_connect.config(state="disabled")
@@ -298,13 +354,16 @@ class App:
                 raise Exception("Giris basarisiz (kullanici adi/sifre hatali veya hesap pasif).")
             ui = info["user_info"]
             exp = ui.get("exp_date")
-            import datetime
-            exptxt = datetime.datetime.fromtimestamp(int(exp)).strftime("%d.%m.%Y") if exp and str(exp) != "null" else "Sinirsiz"
+            try:
+                exptxt = datetime.datetime.fromtimestamp(int(exp)).strftime("%d.%m.%Y")
+            except (TypeError, ValueError):
+                exptxt = "Sinirsiz"
             acct = "AKTIF\nBitis: %s\nBaglanti: %s/%s" % (exptxt, ui.get("active_cons"), ui.get("max_connections"))
 
             def fetch(action):
                 try:
-                    return api_get(self.base, self.user, self.pw, action) or []
+                    r = api_get(self.base, self.user, self.pw, action)
+                    return r if isinstance(r, list) else []
                 except Exception:
                     return []
             lc = {str(c["category_id"]): str(c["category_name"]) for c in fetch("get_live_categories")}
@@ -328,9 +387,10 @@ class App:
                 self.set_mode("live")
                 set_status("Baglandi  -  Canli: %d  Film: %d  Dizi: %d" % (len(la), len(va), len(sa)))
                 self.b_connect.config(state="normal")
-            self.root.after(0, done)
+            self.ui(done)
         except Exception as e:
-            self.root.after(0, lambda: (messagebox.showerror("Baglanti Hatasi", str(e)),
+            msg = str(e)
+            self.ui(lambda: (messagebox.showerror("Baglanti Hatasi", msg),
                                         set_status("Baglanti hatasi."), self.b_connect.config(state="normal")))
 
     def play_selected(self):
@@ -358,12 +418,18 @@ class App:
                 info = api_get(self.base, self.user, self.pw, "get_series_info", "&series_id=" + str(series["series_id"]))
                 eps = []
                 episodes = (info or {}).get("episodes") or {}
-                for season in episodes:
-                    for ep in episodes[season]:
+                if isinstance(episodes, list):   # bazi paneller liste doner
+                    episodes = {str(i + 1): s for i, s in enumerate(episodes)}
+                def num(x):
+                    try: return int(x)
+                    except (TypeError, ValueError): return 0
+                for season in sorted(episodes, key=num):
+                    for ep in sorted(episodes[season], key=lambda e: num(e.get("episode_num"))):
                         eps.append(("S%s B%s  -  %s" % (season, ep.get("episode_num"), ep.get("title")), ep))
-                self.root.after(0, lambda: self._episode_dialog(series, eps))
+                self.ui(lambda: self._episode_dialog(series, eps))
             except Exception as e:
-                self.root.after(0, lambda: messagebox.showerror("Hata", str(e)))
+                msg = str(e)
+                self.ui(lambda: messagebox.showerror("Hata", msg))
         threading.Thread(target=worker, daemon=True).start()
 
     def _episode_dialog(self, series, eps):
@@ -383,14 +449,22 @@ class App:
             ext = ep.get("container_extension") or "mp4"
             play_url("%s/series/%s/%s/%s.%s" % (self.base, u, p, ep["id"], ext))
         lb.bind("<Double-Button-1>", play_ep)
-        btn = tk.Button(dlg, text="OYNAT", bg=ACCENT, fg="white", bd=0, font=("Helvetica", 11, "bold"), command=play_ep)
+        lb.bind("<Return>", play_ep)
+        btn = FlatButton(dlg, "OYNAT", play_ep, ACCENT, "white", "#4f96ff", font=("Helvetica", 12, "bold"))
         btn.pack(fill="x", ipady=8)
 
 
 def main():
     if REMOTE_SERVER:
         cfg["server"] = REMOTE_SERVER
-    root = tk.Tk()
+    root = tk.Tk(className=APP_NAME)
+    try:   # Dock / pencere ikonu
+        ico = os.path.join(SCRIPT_DIR, "icon.png")
+        if os.path.exists(ico):
+            root._icon = tk.PhotoImage(file=ico)
+            root.iconphoto(True, root._icon)
+    except Exception:
+        pass
     App(root)
     root.mainloop()
 
