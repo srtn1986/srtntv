@@ -95,6 +95,38 @@ def check_update():
     except Exception:
         pass
 
+# ---------------- Duz dugme ----------------
+# macOS'ta tk.Button arka plan rengini yok sayar; renkli dugme icin Label tabanli dugme.
+class FlatButton(tk.Label):
+    def __init__(self, parent, command=None, activebackground=None, activeforeground=None,
+                 cursor="pointinghand", **kw):
+        kw.pop("bd", None)
+        super().__init__(parent, bd=0, cursor=cursor, **kw)
+        self._command = command
+        self._hover_bg = activebackground
+        self.bind("<Button-1>", self._click)
+        self.bind("<Enter>", self._enter)
+        self.bind("<Leave>", self._leave)
+        self._base_bg = kw.get("bg")
+
+    def configure(self, cnf=None, **kw):
+        if "bg" in kw:
+            self._base_bg = kw["bg"]
+        return super().configure(cnf, **kw)
+    config = configure
+
+    def _click(self, _e):
+        if str(self.cget("state")) != "disabled" and self._command:
+            self._command()
+
+    def _enter(self, _e):
+        if self._hover_bg and str(self.cget("state")) != "disabled":
+            super().configure(bg=self._hover_bg)
+
+    def _leave(self, _e):
+        if self._base_bg:
+            super().configure(bg=self._base_bg)
+
 # ---------------- VLC ----------------
 def find_vlc():
     for p in ("/Applications/VLC.app", os.path.expanduser("~/Applications/VLC.app")):
@@ -142,11 +174,11 @@ class App:
             return tk.Label(parent, text=t, bg=BG1, fg=SUB, font=("Helvetica", 9)).place(x=x, y=y)
 
         lbl(head, "SUNUCU", 16, 46)
-        self.e_server = self._entry(head, 300); self.e_server.place(x=16, y=66)
+        self.e_server = self._entry(head, 300); self.e_server.place(x=16, y=66, width=300, height=26)
         lbl(head, "KULLANICI", 330, 46)
-        self.e_user = self._entry(head, 170); self.e_user.place(x=330, y=66)
+        self.e_user = self._entry(head, 170); self.e_user.place(x=330, y=66, width=170, height=26)
         lbl(head, "SIFRE", 512, 46)
-        self.e_pass = self._entry(head, 170, show="*"); self.e_pass.place(x=512, y=66)
+        self.e_pass = self._entry(head, 170, show="*"); self.e_pass.place(x=512, y=66, width=170, height=26)
 
         self.show_var = tk.IntVar()
         tk.Checkbutton(head, text="Goster", bg=BG1, fg=SUB, selectcolor=BG2, activebackground=BG1,
@@ -156,7 +188,7 @@ class App:
         tk.Checkbutton(head, text="Hatirla", bg=BG1, fg=SUB, selectcolor=BG2, activebackground=BG1,
                        activeforeground=SUB, variable=self.remember_var, bd=0, highlightthickness=0).place(x=600, y=92)
 
-        self.b_connect = tk.Button(head, text="BAGLAN", bg=ACCENT, fg="white", bd=0,
+        self.b_connect = FlatButton(head, text="BAGLAN", bg=ACCENT, fg="white", bd=0,
                                    activebackground="#4f96ff", activeforeground="white",
                                    font=("Helvetica", 11, "bold"), cursor="pointinghand",
                                    command=self.connect)
@@ -213,7 +245,7 @@ class App:
                         highlightthickness=1, highlightbackground="#2c3040")
 
     def _modebtn(self, parent, text, cmd):
-        return tk.Button(parent, text=text, bg=INPUT, fg=SUB, bd=0, activebackground=ACCENT,
+        return FlatButton(parent, text=text, bg=INPUT, fg=SUB, bd=0, activebackground=ACCENT,
                          activeforeground="white", font=("Helvetica", 10), cursor="pointinghand", command=cmd)
 
     def _listbox(self, parent):
@@ -383,7 +415,7 @@ class App:
             ext = ep.get("container_extension") or "mp4"
             play_url("%s/series/%s/%s/%s.%s" % (self.base, u, p, ep["id"], ext))
         lb.bind("<Double-Button-1>", play_ep)
-        btn = tk.Button(dlg, text="OYNAT", bg=ACCENT, fg="white", bd=0, font=("Helvetica", 11, "bold"), command=play_ep)
+        btn = FlatButton(dlg, text="OYNAT", bg=ACCENT, fg="white", bd=0, font=("Helvetica", 11, "bold"), command=play_ep)
         btn.pack(fill="x", ipady=8)
 
 
