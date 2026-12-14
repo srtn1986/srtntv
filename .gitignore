@@ -1,0 +1,10 @@
+# Giris bilgileri (her bilgisayarda yerel kalir)
+config.json
+update_url.txt
+
+# Python onbellegi
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
