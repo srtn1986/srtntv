@@ -212,7 +212,7 @@ class App:
         tk.Label(left, text="  KATEGORILER", bg=BG1, fg=SUB, anchor="w",
                  font=("Helvetica", 9, "bold")).pack(fill="x", ipady=5)
         self.lst_cat = self._listbox(left); self.lst_cat.pack(fill="both", expand=True)
-        self.lst_cat.bind("<<ListboxSelect>>", lambda e: self.fill_channels())
+        self.lst_cat.bind("<<ListboxSelect>>", lambda e: self.lst_cat.curselection() and self.fill_channels())
 
         right = tk.Frame(body, bg=BG2); right.pack(side="left", fill="both", expand=True)
         searchbar = tk.Frame(right, bg=BG1, height=42); searchbar.pack(fill="x"); searchbar.pack_propagate(False)
@@ -249,7 +249,8 @@ class App:
                          activeforeground="white", font=("Helvetica", 10), cursor="pointinghand", command=cmd)
 
     def _listbox(self, parent):
-        return tk.Listbox(parent, bg=BG2, fg=TXT, bd=0, highlightthickness=0,
+        # exportselection=False: bir listeye tiklamak digerinin secimini silmesin
+        return tk.Listbox(parent, bg=BG2, fg=TXT, bd=0, highlightthickness=0, exportselection=False,
                           selectbackground=ACCENTDIM, selectforeground="white",
                           activestyle="none", font=("Helvetica", 11))
 

@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "script_url": "https://raw.githubusercontent.com/srtn1986/srtntv/main/srtntv_mac.py",
   "server": "http://nexa4k.space:8080",
   "message": ""
