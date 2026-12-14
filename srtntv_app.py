@@ -15,7 +15,9 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 SUPPORT_DIR = os.path.expanduser("~/Library/Application Support/SRTN TV")
 CONFIG_PATH = os.path.join(SUPPORT_DIR, "config.json")
 LEGACY_CONFIG = os.path.join(SCRIPT_DIR, "config.json")
-UI_INDEX = os.path.join(SCRIPT_DIR, "ui", "index.html")
+# PyInstaller ile paketlenince ui/ klasoru sys._MEIPASS altinda olur
+RES_DIR = getattr(sys, "_MEIPASS", SCRIPT_DIR)
+UI_INDEX = os.path.join(RES_DIR, "ui", "index.html")
 UA = "okhttp/4.9.3"
 DEFAULT_SERVER = "http://nexa4k.space:8080"
 RECENT_MAX = 16
