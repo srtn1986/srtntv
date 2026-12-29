@@ -97,7 +97,15 @@ KURULUM
 5) iPhone'u kabloyla baglayin, ustten secin, Calistir (ucgen) dugmesine basin.
    Telefon Gelistirici Modu isterse: Ayarlar > Gizlilik ve Guvenlik.
    "Guvenilmeyen gelistirici" derse: Ayarlar > Genel > VPN ve Aygit Yonetimi.
-Ucretsiz Apple hesabinda uygulama 7 gun calisir; 5. adimi tekrarlamak yeter.
+Ucretsiz Apple hesabinda uygulama 7 gun calisir.
+
+OTOMATIK YENILEME (7 gun siniri icin, bir defa)
+   bash ios/otomatik_yenile.sh kur      -> Mac uc gunde bir yeniden yukler
+   bash ios/otomatik_yenile.sh simdi    -> hemen yeniler
+   bash ios/otomatik_yenile.sh durum    -> son durum ve bitis tarihi
+   bash ios/otomatik_yenile.sh kaldir   -> gorevi durdurur
+Mac acik, iPhone kabloyla ya da ayni Wi-Fi'da olmali. ios/ veya ui/ degisince
+"kur" ve "simdi" komutlarini tekrar calistirin.
 
 DOSYALAR
 - ios/SRTNTV/Backend.swift              : sunucu baglantisi (srtntv_app.py karsiligi)
