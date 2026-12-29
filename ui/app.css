@@ -242,3 +242,6 @@ nav a.on{background:var(--acc);color:#000;box-shadow:0 6px 22px var(--glow)}
 .toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
 .toast.err::before{background:var(--live);box-shadow:0 0 10px var(--live)}
 .toast.out{opacity:0;transform:translateY(6px);transition:.3s}
+
+/* yalnizca iPhone'da gorunen dugmeler (ios.css) */
+.cat-btn,.cat-close{display:none}

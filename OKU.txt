@@ -82,3 +82,27 @@ DOSYALAR
 
 Not: Homebrew Python surumu degisirse (brew upgrade) uygulama uyari verip eski
 arayuzu acar; "bash macos/build_app.sh" calistirmak yeter.
+
+=====================================================
+  iPhone
+=====================================================
+Python'a ve Mac'e bagli degildir; sunucuya telefondan dogrudan baglanir.
+Yayin, film ve diziler uygulamanin icinde oynar (VLCKit).
+
+KURULUM
+1) App Store'dan Xcode kurun, bir kez acin.
+2) ios/SRTNTV.xcodeproj dosyasini acin. Ilk acilista VLCKit iner (~900 MB).
+3) Xcode > Settings > Accounts: Apple hesabinizi ekleyin.
+4) SRTNTV hedefi > Signing & Capabilities > Team: kendinizi secin.
+5) iPhone'u kabloyla baglayin, ustten secin, Calistir (ucgen) dugmesine basin.
+   Telefon Gelistirici Modu isterse: Ayarlar > Gizlilik ve Guvenlik.
+   "Guvenilmeyen gelistirici" derse: Ayarlar > Genel > VPN ve Aygit Yonetimi.
+Ucretsiz Apple hesabinda uygulama 7 gun calisir; 5. adimi tekrarlamak yeter.
+
+DOSYALAR
+- ios/SRTNTV/Backend.swift              : sunucu baglantisi (srtntv_app.py karsiligi)
+- ios/SRTNTV/PlayerViewController.swift : oynatici
+- ios/SRTNTV/WebViewController.swift    : ui/ arayuzunu gosteren kabuk
+- ios/tests/main.swift                  : arka uc testi (Mac'te calisir)
+- ui/ios.css                            : telefon yerlesimi (ui/ Mac ile ortaktir)
+Sifre telefonda Anahtar Zinciri'nde saklanir.

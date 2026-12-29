@@ -10,3 +10,6 @@ __pycache__/
 .DS_Store
 .venv/
 dist/
+
+# Xcode kisisel ayarlari
+xcuserdata/

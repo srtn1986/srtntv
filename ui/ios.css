@@ -1,0 +1,116 @@
+/* SRTN TV - iPhone yerlesimi. Yalnizca <html class="ios"> iken gecerli; Mac arayuzunu etkilemez. */
+.ios{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--pad:16px;-webkit-text-size-adjust:100%}
+.ios body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.ios .bgfx{animation:none}
+.ios input{font-size:16px!important}   /* daha kucugunde iOS sayfayi yakinlastirir */
+
+/* giris */
+.ios #login{padding:calc(var(--st) + 16px) 20px calc(var(--sb) + 16px);overflow-y:auto}
+.ios .login-card{width:100%;max-width:400px;padding:30px 22px 22px}
+.ios .login-card input:not([type=checkbox]){padding:13px 14px}
+.ios .login-card .btn{padding:15px}
+.ios .pw .ghost{padding:10px 12px;right:2px;font-size:13px}
+
+/* iskelet: ust satir / arama / kategoriler / icerik / sekmeler */
+.ios #app{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;padding-top:var(--st)}
+.ios .side,.ios .main{display:contents}
+.ios .side-top,.ios .sec-row,.ios .catfilter,.ios .search kbd{display:none}
+.ios .side .logo{grid-area:1/1;padding:8px 0 4px var(--pad);align-self:center}
+.ios .acct{grid-area:1/2;justify-self:end;margin:6px 10px 2px 0;padding:0 0 0 12px;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;min-width:0;max-width:100%}
+.ios .acct #acctTitle{display:none}
+.ios .acct small{font-size:11.5px}
+.ios .icon-btn{width:44px;height:44px}
+.ios .icon-btn svg{width:19px;height:19px}
+.ios .top{grid-area:2/1/3/3;padding:4px var(--pad) 8px;gap:8px}
+.ios .search{height:44px;min-width:0}
+.ios .search input{min-width:0;width:100%}
+.ios .seg{flex:none}
+.ios .seg button{padding:0 11px;height:36px}
+
+/* kategoriler: yatay cipler */
+.ios .cat-btn{display:grid;place-items:center;grid-area:3/1;justify-self:start;width:44px;height:38px;margin:2px 0 8px var(--pad);border-radius:12px;background:var(--glass-hi);border:1px solid var(--line)}
+.ios .cat-btn svg{width:18px;height:18px}
+.ios .cats{grid-area:3/1/4/3;margin:2px 0 8px calc(var(--pad) + 52px);padding:0 var(--pad) 0 0;display:flex;gap:8px;overflow:auto hidden;scrollbar-width:none}
+.ios .cats::-webkit-scrollbar,.ios .hrow::-webkit-scrollbar,.ios .rgrid::-webkit-scrollbar{display:none}
+.ios .cats a{flex:none;align-items:center;height:38px;padding:0 13px;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-weight:600}
+.ios .cats a.on{background:var(--acc);border-color:var(--acc);color:#000;box-shadow:none}
+.ios .cats a.on span:last-child{color:rgba(0,0,0,.6)}
+.ios nav:has(a[data-mode=fav].on)~.cat-btn,.ios nav:has(a[data-mode=fav].on)~.cats{display:none}
+
+/* kategoriler: tam ekran liste */
+.ios .cats-open .catfilter{display:flex;gap:6px;position:fixed;z-index:16;inset:0 0 auto;padding:calc(var(--st) + 10px) 6px 10px var(--pad);background:#0d0f16}
+.ios .cats-open .catfilter input{height:44px;border-radius:12px;padding:0 14px}
+.ios .cats-open .cat-close{display:block;flex:none;height:44px;padding:0 12px;color:var(--acc);font-weight:700;font-size:15px}
+.ios .cats-open .cats{position:fixed;z-index:15;inset:0;margin:0;padding:calc(var(--st) + 68px) var(--pad) calc(var(--sb) + 20px);flex-direction:column;gap:0;overflow:hidden auto;background:#0d0f16}
+.ios .cats-open .cats a{height:auto;min-height:50px;font-size:16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:0 4px}
+.ios .cats-open .cats a.on{color:var(--acc)}
+.ios .cats-open .cats a.on span:last-child{color:var(--acc)}
+
+/* alt sekmeler */
+.ios nav{grid-area:5/1/6/3;flex-direction:row;gap:0;padding:6px 8px calc(max(var(--sb),8px) - 2px);background:rgba(13,15,22,.86);border-top:1px solid var(--line)}
+.ios nav a{flex:1;flex-direction:column;gap:3px;padding:6px 0 4px;font-size:10.5px;border-radius:12px}
+.ios nav a svg{width:23px;height:23px}
+.ios nav a.on{background:none;box-shadow:none;color:var(--acc)}
+.ios nav a.on svg{filter:drop-shadow(0 0 8px var(--glow))}
+
+/* icerik */
+.ios .content{grid-area:4/1/5/3;padding:6px var(--pad) 24px;scroll-behavior:auto;overflow-x:hidden}
+.ios .content::-webkit-scrollbar{display:none}
+.ios .rowh{gap:12px}.ios .rowh span{flex:none}
+.ios .rowh h3{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ios .hero{height:150px;padding:16px;border-radius:20px;margin-bottom:22px}
+.ios .hero h2{font-size:22px;max-width:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ios .hero>div{position:relative;max-width:64%}
+.ios .hero p{font-size:12px}
+.ios .hero .hero-img{right:16px;top:16px;transform:none;height:56px;max-width:30%}
+.ios .hero .btn{right:14px;bottom:14px;padding:10px 16px}
+.ios .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ios .pgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}
+.ios .hrow{grid-auto-columns:118px;gap:10px;margin:0 calc(var(--pad)*-1);padding:2px var(--pad) 8px}
+.ios .rgrid{grid-auto-columns:240px;margin:0 calc(var(--pad)*-1);padding:2px var(--pad) 8px}
+.ios .ch{padding:10px;gap:9px}
+.ios .pst .art{border-radius:14px}
+.ios .pst .t{font-size:12px;margin-top:7px}
+.ios .pst .s{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ios .pst .rt{left:6px;top:auto;bottom:6px}
+
+/* dokunma: iOS'ta :hover dokunustan sonra takili kalir, kapat */
+.ios .ch,.ios .ch:hover,.ios .rc:hover{transform:none;border-color:var(--line);background:var(--glass);box-shadow:none}
+.ios .pst:hover .art{transform:none;border-color:var(--line);box-shadow:none}
+.ios .pst:hover .art img{transform:none}
+.ios .btn.primary:hover{transform:none}
+.ios .play-ov{display:none}
+.ios .ch:active,.ios .pst:active .art,.ios .rc:active,.ios .btn:active{transform:scale(.97)}
+.ios .ch:active{border-color:rgba(198,255,0,.7)}
+.ios .fav{opacity:1;top:2px;right:2px;width:44px;height:44px;background:none}
+.ios .fav::before{content:"";position:absolute;inset:7px;border-radius:50%;background:rgba(0,0,0,.5)}
+.ios .fav svg{position:relative}
+.ios .fav:not(.on){color:rgba(255,255,255,.75)}
+.ios .fav:hover{transform:none}
+
+/* detay: alttan acilan tam sayfa */
+.ios .sheet-wrap{place-items:end stretch}
+.ios .sheet{width:100%;max-height:calc(100% - var(--st) - 8px);border-radius:24px 24px 0 0;border-width:1px 0 0;background:#12141c;overflow-y:auto;display:block;padding-bottom:var(--sb);backdrop-filter:none;-webkit-backdrop-filter:none}
+.ios .sheet-hero{padding:20px var(--pad);gap:14px;min-height:0;flex-wrap:wrap;align-items:flex-start}
+.ios .sheet-hero::before{background:linear-gradient(0deg,#12141c 12%,rgba(18,20,28,.72))}
+.ios .sheet-hero .poster{width:104px;border-radius:14px}
+.ios .sheet-hero>div:last-child{flex:1 1 0!important}
+.ios .sheet-hero h2{font-size:21px;padding-right:34px}
+.ios .plot{-webkit-line-clamp:7;max-height:none;font-size:13.5px}
+.ios .actions{flex-direction:column}
+.ios .actions .btn{padding:13px 16px}
+.ios .close-x{position:sticky;top:8px;margin:8px 8px -52px auto;width:44px;height:44px;background:rgba(0,0,0,.5)}
+.ios .sheet-body{overflow:visible;padding:0 var(--pad) 20px}
+.ios .tabs{flex-wrap:nowrap;overflow-x:auto;margin:4px calc(var(--pad)*-1) 12px;padding:0 var(--pad);scrollbar-width:none}
+.ios .tabs::-webkit-scrollbar{display:none}
+.ios .tabs button{flex:none;height:40px}
+.ios .ep{padding:8px 0;gap:12px}
+.ios .ep:hover{background:none;border-color:transparent}
+.ios .ep:active{opacity:.6}
+.ios .ep .th{width:112px}
+.ios .ep .th i{display:none}
+
+.ios .toasts{left:16px;right:16px;bottom:calc(var(--sb) + 76px);align-items:center}
+
+/* TS / M3U8 secimi yalnizca canli yayini etkiler */
+.ios #app:not(:has(a[data-mode=live].on)) .seg{display:none}

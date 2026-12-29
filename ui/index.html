@@ -2,8 +2,10 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>SRTN TV</title>
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="ios.css">
 </head>
 <body>
   <div class="bgfx"></div>
@@ -14,8 +16,8 @@
     <form class="login-card glass" id="loginForm" autocomplete="off">
       <div class="logo big">SRTN TV<b></b></div>
       <p class="muted">Xtream hesabınla bağlan</p>
-      <label>Sunucu<input id="fServer" spellcheck="false"></label>
-      <label>Kullanıcı adı<input id="fUser" spellcheck="false"></label>
+      <label>Sunucu<input id="fServer" spellcheck="false" autocapitalize="off" autocorrect="off" inputmode="url"></label>
+      <label>Kullanıcı adı<input id="fUser" spellcheck="false" autocapitalize="off" autocorrect="off"></label>
       <label>Şifre
         <div class="pw"><input id="fPass" type="password"><button type="button" id="pwToggle" class="ghost">Göster</button></div>
       </label>
@@ -37,7 +39,8 @@
         <a data-mode="fav"><svg viewBox="0 0 24 24"><path d="M12 17.3l-5.6 3.2 1.1-6.3L2.9 9.7l6.3-.9L12 3l2.8 5.8 6.3.9-4.6 4.5 1.1 6.3z"/></svg>Favoriler</a>
       </nav>
       <div class="sec-row"><span class="sec">Kategoriler</span></div>
-      <div class="catfilter"><input id="catFilter" placeholder="Kategori ara" spellcheck="false"></div>
+      <button class="cat-btn" id="catBtn" aria-label="Tüm kategoriler"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <div class="catfilter"><input id="catFilter" placeholder="Kategori ara" spellcheck="false" autocorrect="off"><button class="cat-close" id="catClose">Kapat</button></div>
       <div class="cats" id="cats"></div>
       <div class="acct glass-in">
         <div class="dot"></div>
@@ -50,7 +53,7 @@
       <header class="top pywebview-drag-region">
         <div class="search glass-in">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input id="search" placeholder="Ara" spellcheck="false">
+          <input id="search" placeholder="Ara" spellcheck="false" autocorrect="off" enterkeyhint="search">
           <kbd>⌘K</kbd>
         </div>
         <div class="seg glass-in" id="fmtSeg" title="Canlı yayın akış biçimi. Takılma olursa değiştir.">

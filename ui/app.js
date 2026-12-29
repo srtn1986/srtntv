@@ -1,4 +1,5 @@
-/* SRTN TV arayuzu. Veri ve oynatma Python tarafinda (srtntv_app.py -> window.pywebview.api). */
+/* SRTN TV arayuzu. Veri ve oynatma arka ucta, window.pywebview.api uzerinden:
+   Mac'te srtntv_app.py, iPhone'da ios/SRTNTV/Backend.swift. */
 'use strict';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -10,6 +11,9 @@ const ICON_STAR = '<svg viewBox="0 0 24 24"><path d="M12 17.3l-5.6 3.2 1.1-6.3L2
 const ICON_X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const MODE_NAME = {live: 'Canlı TV', vod: 'Filmler', series: 'Diziler', fav: 'Favoriler'};
 const CHUNK = 120;
+/* iPhone kabugu <html class="ios"> ekler; tarayicida denemek icin: ?demo&ios */
+if (/[?&]ios\b/.test(location.search)) document.documentElement.classList.add('ios');
+const IOS = document.documentElement.classList.contains('ios');
 
 const S = {
   mode: 'live', cat: 'all', search: '', catFilter: '',
@@ -74,7 +78,7 @@ async function init() {
   $('#fRemember').checked = st.remember !== false;
   if (!st.vlc) setTimeout(() => toast('VLC bulunamadı: oynatmak için VLC gerekli.', true), 800);
   if (st.username && st.password) doLogin(true);
-  else $('#fUser').focus();
+  else if (!IOS) $('#fUser').focus();
 }
 
 async function doLogin(auto = false) {
@@ -83,7 +87,7 @@ async function doLogin(auto = false) {
   $('#loginErr').textContent = '';
   const r = await api.connect($('#fServer').value, $('#fUser').value, $('#fPass').value, $('#fRemember').checked);
   btn.disabled = false; btn.textContent = 'Bağlan';
-  if (!r.ok) { $('#loginErr').textContent = r.error; if (auto) $('#fPass').focus(); return; }
+  if (!r.ok) { $('#loginErr').textContent = r.error; if (auto && !IOS) $('#fPass').focus(); return; }
   const a = r.account;
   $('#acctTitle').textContent = 'Bağlı';
   $('#acctSub').textContent = `Bitiş: ${a.exp} · ${a.active || 0}/${a.max || '?'} bağlantı`;
@@ -245,6 +249,7 @@ function render() {
   content().innerHTML = html;
   content().scrollTop = 0;
   chunked($('#list'), items, mode === 'live' ? liveCard : (it, k) => posterCard(mode, it, k));
+  if (IOS && mode === 'live') visibleEpg();
 }
 
 async function renderFav() {
@@ -273,14 +278,14 @@ async function renderFav() {
     html += `<div class="block"><div class="rowh"><h3>${MODE_NAME[m]}</h3><span>${list.length}</span></div>
       <div class="${m === 'live' ? 'grid' : 'pgrid'}">${list.map((it, k) => m === 'live' ? liveCard(it, k) : posterCard(m, it, k)).join('')}</div></div>`;
   }
-  if (!any && !rec.length) html = `<div class="empty"><b>Henüz favorin yok</b>Bir kanalın ya da filmin üzerine gelip yıldıza tıkla.</div>`;
+  if (!any && !rec.length) html = `<div class="empty"><b>Henüz favorin yok</b>${IOS ? 'Bir kanalın ya da filmin yıldızına dokun.' : 'Bir kanalın ya da filmin üzerine gelip yıldıza tıkla.'}</div>`;
   content().innerHTML = html;
 }
 
 /* ---------------- oynatma / detay ---------------- */
 async function play(mode, id) {
   const it = S.data[mode] && S.data[mode].byId.get(id);
-  toast(`${it ? it[1] : ''} VLC'de açılıyor`);
+  if (!IOS) toast(`${it ? it[1] : ''} VLC'de açılıyor`);
   const r = await api.play(mode, id, S.fmt);
   if (!r.ok) toast(r.error, true);
   else { S.recent = await api.get_recent(); }
@@ -388,6 +393,31 @@ function hoverEpg(card) {
   }, 250);
 }
 
+/* iPhone'da "uzerine gelme" yok: kaydirma durunca ekrandaki kanallarin yayini sirayla sorulur */
+let epgRun = 0;
+function visibleEpg() {
+  clearTimeout(epgTimer);
+  const run = ++epgRun;
+  epgTimer = setTimeout(async () => {
+    const els = $$('#content [data-epg]').filter(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+    for (const el of els) {
+      const id = el.dataset.epg;
+      if (S.epg.has(id)) continue;
+      const r = await api.short_epg(id).catch(() => null);
+      S.epg.set(id, r && r.length && r[0].title ? 'Şimdi: ' + r[0].title : el.textContent);
+      $$(`[data-epg="${CSS.escape(id)}"]`).forEach(x => x.textContent = S.epg.get(id));
+      if (run !== epgRun) return;
+    }
+  }, 500);
+}
+
+/* iPhone: tam ekran kategori listesini kapat */
+function closeCats() {
+  $('#app').classList.remove('cats-open');
+  if (S.catFilter) { S.catFilter = ''; $('#catFilter').value = ''; renderCats(); }
+  requestAnimationFrame(() => { const on = $('#cats a.on'); if (on) on.scrollIntoView({inline: 'center', block: 'nearest'}); });
+}
+
 /* ---------------- format ---------------- */
 function setFmt(f, save = true) {
   S.fmt = f;
@@ -403,7 +433,8 @@ function bind() {
   $('#cats').addEventListener('click', e => {
     const a = e.target.closest('a[data-cat]'); if (!a) return;
     S.cat = a.dataset.cat;
-    $$('#cats a').forEach(x => x.classList.toggle('on', x === a));
+    if (IOS) closeCats();
+    $$('#cats a').forEach(x => x.classList.toggle('on', x.dataset.cat === S.cat));
     render();
   });
   $('#catFilter').addEventListener('input', e => { S.catFilter = e.target.value; renderCats(); });
@@ -415,7 +446,7 @@ function bind() {
   $$('#fmtSeg button').forEach(b => b.onclick = () => setFmt(b.dataset.f));
   $('#logoutBtn').onclick = async () => {
     await api.logout(); $('#fPass').value = '';
-    $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); $('#fPass').focus();
+    $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); if (!IOS) $('#fPass').focus();
   };
 
   document.addEventListener('click', e => {
@@ -432,7 +463,7 @@ function bind() {
     const ep = e.target.closest('[data-ep]');
     if (ep) {
       const [eid, ext, sid, label] = ep.dataset.ep.split('|');
-      toast(`${label} VLC'de açılıyor`);
+      if (!IOS) toast(`${label} VLC'de açılıyor`);
       api.play_episode(eid, ext, sid, label).then(async r => { if (!r.ok) toast(r.error, true); else S.recent = await api.get_recent(); });
       return;
     }
@@ -443,7 +474,10 @@ function bind() {
                .catch(err => toast('Liste alınamadı: ' + err, true));
     }
   });
-  document.addEventListener('mouseover', e => { const c = e.target.closest('.ch'); if (c) hoverEpg(c); });
+  $('#catBtn').onclick = () => { $('#app').classList.add('cats-open'); $('#cats').scrollTop = 0; };
+  $('#catClose').onclick = closeCats;
+  if (IOS) content().addEventListener('scroll', visibleEpg, {passive: true});
+  else document.addEventListener('mouseover', e => { const c = e.target.closest('.ch'); if (c) hoverEpg(c); });
   document.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'f')) { e.preventDefault(); $('#search').focus(); $('#search').select(); }
     if (e.key === 'Escape') {
